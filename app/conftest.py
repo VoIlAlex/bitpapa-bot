@@ -1,4 +1,10 @@
 import asyncio
+import os
+
+# Before the imports that read the settings
+os.environ.setdefault("POSTGRES_PASSWORD", "postgres")
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-access-token-key-000000000000")
+os.environ.setdefault("JWT_REFRESH_SECRET_KEY", "test-only-refresh-token-key-00000000000")
 
 import pytest_asyncio
 import pytest

@@ -17,8 +17,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 from config import config as app_config
-print(app_config.POSTGRES_URL)
-config.set_main_option('sqlalchemy.url', app_config.POSTGRES_URL)
+# '%' starts an interpolation in the ini format
+config.set_main_option('sqlalchemy.url', app_config.POSTGRES_URL.replace('%', '%%'))
 
 # add your model's MetaData object here
 # for 'autogenerate' support

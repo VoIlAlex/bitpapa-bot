@@ -2,6 +2,7 @@ import asyncio
 from traceback import format_exc
 
 from celery import Celery
+from celery.signals import worker_init
 from config import config
 from db.models import Offer
 from service.external.bitpapa.client import BitPapaClient
@@ -9,6 +10,11 @@ from service.external.bitpapa.schema import OfferType
 from tasks.update_course import TaskUpdateCourse
 
 app = Celery('tasks', broker=f'{config.REDIS_URL}/1')
+
+
+@worker_init.connect
+def check_settings(**_):
+    config.require_bitpapa_token()
 
 
 async def _initialize_offer(offer_id: int):

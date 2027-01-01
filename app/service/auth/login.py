@@ -93,11 +93,7 @@ class JWTService:
     @staticmethod
     def check_for_refresh(access_token: str, refresh_token: str) -> int:
         try:
-            print(access_token)
-            print(refresh_token)
-            print(config.JWT_SECRET_KEY)
             access_token_payload = JWTService.get_token_payload(access_token, verify=False)
-            print(access_token_payload)
             refresh_token_payload = JWTService.get_token_payload(
                 refresh_token,
                 secret=config.JWT_REFRESH_SECRET_KEY

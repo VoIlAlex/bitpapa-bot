@@ -3,6 +3,7 @@ import asyncio
 
 import click
 
+from config import config
 from service.auth.register import RegisterService
 
 
@@ -56,7 +57,7 @@ def change_password(username: str, password: str):
 
 @cli.group("start")
 def start_group():
-    ...
+    config.require_bitpapa_token()
 
 
 @start_group.command("offer_updater")

@@ -6,19 +6,10 @@
 
 ## Installation 
 
-Create `.env` file. Fill it with values by example:
+Create the `.env` file from the example and fill in the empty values. Every variable is explained in the file:
 ```
-POSTGRES_HOST=postgres
-POSTGRES_PORT=5432
-POSTGRES_USERNAME=postgres
-POSTGRES_PASSWORD=postgres
-POSTGRES_DB=bitpapa_bot
-JWT_SECRET_KEY=secret_key
-JWT_REFRESH_SECRET_KEY=refresh_secret_key
-API_URL=http://localhost:8011/api/v1
+cp .env.example .env
 ```
-
-Change `JWT_SECRET_KEY` and `JWT_REFRESH_SECRET_KEY` to whatever value you like. Change API_URL to your server URL.
 
 Build docker containers:
 ```

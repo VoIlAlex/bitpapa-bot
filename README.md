@@ -11,20 +11,15 @@ Create the `.env` file from the example and fill in the empty values. Every vari
 cp .env.example .env
 ```
 
-Build docker containers:
+Build and start everything. The `migrate` service brings the database up to date first:
 ```
-docker compose build
-```
-
-Start docker containers:
-```
-docker compose up -d
+docker compose up -d --build
 ```
 
-Run migrations on database:
-```
-docker compose exec config_server alembic upgrade head
-```
+The panel is on http://localhost:8555, the API documentation on http://localhost:8555/api/v1/docs/.
+
+To change the texts that the bot sends, put files in `app/templates/` before the build: `greeting.txt`, `bill.txt`
+(with `{bill_url}`), `paid.txt`, `payment_failed.txt`, `wrong_phone.txt`, `phone_success.txt`.
 
 ## Upgrading Postgres from 14 to 18
 
@@ -63,7 +58,7 @@ Values:
 
 To reset all the accesses to the front go to `.env` and change values of `JWT_SECRET_KEY` and `JWT_REFRESH_SECRET_KEY`. Then run:
 ```
-docker compose up -d --build
+docker compose up -d
 ```
 
 Every user after that should be logged out.
@@ -75,6 +70,5 @@ Every user after that should be logged out.
 - Offer price updater (HTTPX) - *./app/tasks/update_offer.py*. 
 - Dockerfiles - *./provision/*.
 - docker-compose.yml for deployment - *./docker-compose.yml*.
-- docker-compose.yml for local development - *./docker-compose.dev.yml*.
-- Entrypoints to start server services - *./app/entrypoints/*.
+- Databases for local development - *./docker-compose.dev.yml*.
 

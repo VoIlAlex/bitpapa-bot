@@ -1,51 +1,32 @@
-version: '3.8'
+# The databases for development on the host. The API and the panel run outside of Docker.
+name: bitpapa-bot-dev
 
 services:
-  config_server:
-    container_name: bitpapa_config_server
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    ports:
-      - "8011:8003"
-    depends_on:
-      - postgres
-    volumes:
-      - ./app:/app
-    command: [
-      "uvicorn",
-      "--host", "0.0.0.0",
-      "--port", "8003",
-      "--reload",
-      "main:app"
-    ]
-
-  config_front:
-    container_name: config_front
-    build:
-      context: ./config_front
-      dockerfile: ../provision/Dockerfile.front
-      args:
-        VITE_API_URL: http://localhost:8011/api/v1
-    env_file:
-      - ./.env
-    ports:
-      - "8088:80"
-    command: [
-      "nginx", "-g", "daemon off;"
-    ]
-
   postgres:
     image: postgres:18-alpine
-    container_name: bitpapa_bot_postgres
-    env_file:
-      - ./.env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-bitpapa_bot}
+    ports:
+      - "127.0.0.1:${DEV_POSTGRES_PORT:-25438}:5432"
     volumes:
       - data-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8.12-alpine
     ports:
-      - "25438:5432"
+      - "127.0.0.1:${DEV_REDIS_PORT:-26379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
 volumes:
   data-postgres:

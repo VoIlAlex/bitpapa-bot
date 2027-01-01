@@ -1,147 +1,130 @@
-version: '3.8'
+x-server: &server
+  image: ${SERVER_IMAGE:-bitpapa-bot-server:local}
+  build:
+    context: ./app
+    dockerfile: ../provision/Dockerfile.server
+  restart: unless-stopped
+  # The workers have no signal handlers: without an init process a stop takes 10 seconds.
+  init: true
+  # The workers write several lines per second.
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+  environment: &server-environment
+    POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+    POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+    POSTGRES_USERNAME: ${POSTGRES_USERNAME:-postgres}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    POSTGRES_DB: ${POSTGRES_DB:-bitpapa_bot}
+    REDIS_HOST: ${REDIS_HOST:-redis}
+    REDIS_PORT: ${REDIS_PORT:-6379}
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set it in .env}
+    JWT_REFRESH_SECRET_KEY: ${JWT_REFRESH_SECRET_KEY:?set it in .env}
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+x-worker: &worker
+  <<: *server
+  environment:
+    <<: *server-environment
+    BITPAPA_TOKEN: ${BITPAPA_TOKEN:?set it in .env}
+    QIWI_SITE_ID: ${QIWI_SITE_ID:-}
+    QIWI_TOKEN: ${QIWI_TOKEN:-}
+  # The image checks the HTTP port, which the workers do not have.
+  healthcheck:
+    disable: true
 
 services:
-  config_server:
-    container_name: bitpapa_config_server
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - postgres
-      - redis
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/config_server.entrypoint.sh
-
+  # Serves the panel and passes /api/v1/ to config_server
   config_front:
-    container_name: bitpapa_config_front
+    image: ${FRONT_IMAGE:-bitpapa-bot-front:local}
     build:
       context: ./config_front
       dockerfile: ../provision/Dockerfile.front
       args:
         VITE_API_URL: ${API_URL:-/api/v1}
-    env_file:
-      - ./.env
-    command: [
-      "nginx", "-g", "daemon off;"
-    ]
-
-  celery:
-    container_name: bitpapa_celery
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - redis
-      - config_server
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/celery.entrypoint.sh
-
-  offer_updater:
-    container_name: bitpapa_offer_updater
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - postgres
-      - config_server
-      - redis
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/offer_updater.entrypoint.sh
-
-  min_price_updater:
-    container_name: bitpapa_min_price_updater
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - postgres
-      - config_server
-      - redis
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/price_updater.entrypoint.sh
-
-  course_updater:
-    container_name: bitpapa_course_updater
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - postgres
-      - config_server
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/course_updater.entrypoint.sh
-
-  trade_handler:
-    container_name: bitpapa_trade_handler
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - postgres
-      - config_server
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/trade_handler.entrypoint.sh
-
-  new_trades_fetcher:
-    container_name: bitpapa_new_trades_fetcher
-    build:
-      context: ./app
-      dockerfile: ../provision/Dockerfile.server
-    env_file:
-      - ./.env
-    depends_on:
-      - postgres
-      - config_server
-    volumes:
-      - ./app:/app
-    entrypoint: ./entrypoints/new_trades_fetcher.entrypoint.sh
-
-  nginx:
-    image: nginx:1.30-alpine
-    container_name: bitpapa_nginx
     restart: unless-stopped
     depends_on:
-      - config_server
-      - config_front
+      config_server:
+        condition: service_healthy
     ports:
-      - "8555:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
+      - "127.0.0.1:${HTTP_PORT:-8555}:8080"
+
+  config_server:
+    <<: *server
+
+  # Runs once and ends before the other services start
+  migrate:
+    <<: *server
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  celery:
+    <<: *worker
+    command: ["celery", "-A", "celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A celery_app inspect ping -d celery@$$HOSTNAME"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  offer_updater:
+    <<: *worker
+    command: ["python", "xcli.py", "start", "offer_updater"]
+
+  min_price_updater:
+    <<: *worker
+    command: ["python", "xcli.py", "start", "price_updater"]
+
+  course_updater:
+    <<: *worker
+    command: ["python", "xcli.py", "start", "course_updater"]
+
+  trade_handler:
+    <<: *worker
+    command: ["python", "xcli.py", "start", "trade_handler"]
+
+  new_trades_fetcher:
+    <<: *worker
+    command: ["python", "xcli.py", "start", "new_trades_fetcher"]
 
   redis:
     image: redis:8.12-alpine
-    container_name: bitpapa_redis
-    restart: always
+    restart: unless-stopped
     volumes:
       - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
   postgres:
     image: postgres:18-alpine
-    container_name: bitpapa_bot_postgres
-    env_file:
-      - ./.env
-    ports:
-      - "25438:5432"
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-bitpapa_bot}
     volumes:
       - data-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
 volumes:
   data-postgres:

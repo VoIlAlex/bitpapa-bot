@@ -1,9 +1,10 @@
-import asyncio
 import logging
 import traceback
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta
 from time import sleep
+
+from service import aio
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -30,7 +31,7 @@ class Task(ABC):
                     sleep(0.5)
                     continue
                 logger.info("Processing iteration started.")
-                asyncio.get_event_loop().run_until_complete(
+                aio.run(
                     cls.execute()
                 )
                 last_processed_time = datetime.now()

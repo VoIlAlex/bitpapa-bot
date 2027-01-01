@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import Column, DateTime, Integer, String, select
 from sqlalchemy.sql import func
 
@@ -17,14 +15,14 @@ class User(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @staticmethod
-    async def get_by_username(username: str) -> Optional["User"]:
+    async def get_by_username(username: str) -> User | None:
         async with AsyncSession() as session:
             query = select(User).where(User.username == username)
             result = await session.execute(query)
             return result.scalar()
 
     @staticmethod
-    async def create(username: str, password_hash: str) -> "User":
+    async def create(username: str, password_hash: str) -> User:
         async with AsyncSession() as session:
             user = User(username=username, password_hash=password_hash)
             session.add(user)
@@ -40,7 +38,7 @@ class User(Base):
             await session.refresh(self)
 
     @staticmethod
-    async def get_by_id(id_: int) -> Optional["User"]:
+    async def get_by_id(id_: int) -> User | None:
         async with AsyncSession() as session:
             query = select(User).where(User.id == id_)
             result = await session.execute(query)

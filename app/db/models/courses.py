@@ -1,5 +1,4 @@
 from decimal import Decimal
-from typing import Optional
 
 from sqlalchemy import DECIMAL, Column, DateTime, Integer, String, select
 from sqlalchemy.sql import func
@@ -21,7 +20,7 @@ class Course(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @staticmethod
-    async def get(currency_code: str, crypto_currency_code: str) -> Optional["Course"]:
+    async def get(currency_code: str, crypto_currency_code: str) -> Course | None:
         async with AsyncSession() as session:
             query = select(Course).where(
                 Course.currency_code == currency_code,
@@ -58,7 +57,7 @@ class Course(Base):
         currency_code: str,
         crypto_currency_code: str,
         price: Decimal | float | str
-    ) -> "Course":
+    ) -> Course:
         async with AsyncSession() as session:
             query = select(Course).where(
                 Course.currency_code == currency_code,

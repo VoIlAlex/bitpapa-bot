@@ -4,12 +4,12 @@ import {requestCreateOffer, requestOfferById, requestUpdateOffer} from "../../..
 import {compileRequest} from "../../../requests/base";
 import classNames from "classnames";
 import {OFFERS_URL} from "../../../config";
-import {useSetRecoilState} from "recoil";
-import {errorAtom} from "../../../recoil/atoms";
+import {useSetAtom} from "jotai";
+import {errorAtom} from "../../../atoms";
 
 export default ({offerId, className}) => {
     const [offer, setOffer] = useState(null);
-    const setError = useSetRecoilState(errorAtom);
+    const setError = useSetAtom(errorAtom);
     const [websocket, setWebsocket] = useState(null);
 
     const [currentPriceExtra, setCurrentPriceExtra] = useState(false);

@@ -1,6 +1,5 @@
 import enum
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import DECIMAL, Boolean, Column, DateTime, ForeignKey, Integer, String, Text, select
 from sqlalchemy.sql import func
@@ -66,14 +65,14 @@ class Trade(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @staticmethod
-    async def get_by_external_id(trade_id: str) -> Optional["Trade"]:
+    async def get_by_external_id(trade_id: str) -> Trade | None:
         async with AsyncSession() as session:
             query = select(Trade).where(Trade.external_id == trade_id)
             result = await session.execute(query)
             return result.scalar()
 
     @staticmethod
-    async def get_by_id(id_: int) -> Optional["Trade"]:
+    async def get_by_id(id_: int) -> Trade | None:
         async with AsyncSession() as session:
             query = select(Trade).where(Trade.id == id_)
             result = await session.execute(query)
@@ -141,7 +140,7 @@ class Trade(Base):
         return result.scalar()
 
     @staticmethod
-    async def bulk_create_if_not_exist(objs: list["Trade"]):
+    async def bulk_create_if_not_exist(objs: list[Trade]):
         async with AsyncSession() as session:
             for obj in objs:
                 trade_exists = await Trade.exists_by_external_id(obj.external_id, session)
@@ -291,7 +290,7 @@ class TradeQiwiBill(Base):
             await session.refresh(self)
 
     @staticmethod
-    async def get_by_trade_id(id_: int) -> Optional["TradeQiwiBill"]:
+    async def get_by_trade_id(id_: int) -> TradeQiwiBill | None:
         async with AsyncSession() as session:
             query = select(TradeQiwiBill).where(TradeQiwiBill.trade_id == id_)
             result = await session.execute(query)

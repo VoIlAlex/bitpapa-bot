@@ -31,7 +31,7 @@ async def create_offer_view(
     data: OfferInput,
     _=Depends(JWTService.get_current_user)
 ) -> OfferOutput:
-    offer = await Offer.create(**data.dict())
+    offer = await Offer.create(**data.model_dump())
     initialize_offer.delay(offer_id=offer.id)
     return offer
 
@@ -47,7 +47,7 @@ async def update_offer_view(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Offer not found"
         )
-    await offer.update(**data.dict(), is_initilized=False)
+    await offer.update(**data.model_dump(), is_initilized=False)
     initialize_offer.delay(offer_id=offer.id)
     return offer
 

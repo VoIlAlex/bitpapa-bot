@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import DECIMAL, BigInteger, Boolean, Column, DateTime, Integer, String, Text, select, true
 from sqlalchemy.sql import func
 
@@ -53,28 +51,28 @@ class Offer(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @staticmethod
-    async def get_by_id(id_: int) -> Optional["Offer"]:
+    async def get_by_id(id_: int) -> Offer | None:
         async with AsyncSession() as session:
             query = select(Offer).where(Offer.id == id_)
             result = await session.execute(query)
             return result.scalar()
 
     @staticmethod
-    async def get_by_external_id(offer_id: str) -> Optional["Offer"]:
+    async def get_by_external_id(offer_id: str) -> Offer | None:
         async with AsyncSession() as session:
             query = select(Offer).where(Offer.number == offer_id)
             result = await session.execute(query)
             return result.scalar()
 
     @staticmethod
-    async def get_all() -> list["Offer"]:
+    async def get_all() -> list[Offer]:
         async with AsyncSession() as session:
             query = select(Offer)
             result = await session.execute(query)
             return [x[0] for x in result.fetchall()]
 
     @staticmethod
-    async def get_all_active() -> list["Offer"]:
+    async def get_all_active() -> list[Offer]:
         async with AsyncSession() as session:
             query = select(Offer).where(
                 Offer.is_initialized == true(),

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -37,23 +37,23 @@ class JWTService:
 
     @staticmethod
     def create_access_token(user: User) -> str:
-        expires_delta = datetime.utcnow() + timedelta(minutes=config.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
+        expires_delta = datetime.now(UTC) + timedelta(minutes=config.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
         to_encode = {"exp": expires_delta, "sub": str(user.id)}
         encoded_jwt = jwt.encode(to_encode, config.JWT_SECRET_KEY, config.JWT_ALGORITHM)
-        return encoded_jwt.decode("UTF-8")
+        return encoded_jwt
 
     @staticmethod
     def create_refresh_token(user: User) -> str:
-        expires_delta = datetime.utcnow() + timedelta(minutes=config.JWT_REFRESH_TOKEN_EXPIRE_MINUTES)
+        expires_delta = datetime.now(UTC) + timedelta(minutes=config.JWT_REFRESH_TOKEN_EXPIRE_MINUTES)
         to_encode = {"exp": expires_delta, "sub": str(user.id)}
         encoded_jwt = jwt.encode(to_encode, config.JWT_REFRESH_SECRET_KEY, config.JWT_ALGORITHM)
-        return encoded_jwt.decode("UTF-8")
+        return encoded_jwt
 
     @staticmethod
     def get_token_payload(jwt_token: str, secret: str = config.JWT_SECRET_KEY, verify: bool = True) -> TokenPayload:
         try:
             payload = jwt.decode(
-                jwt_token, secret, algorithms=[config.JWT_ALGORITHM], verify=verify
+                jwt_token, secret, algorithms=[config.JWT_ALGORITHM], options={"verify_signature": verify}
             )
             token_payload = TokenPayload(**payload)
         except(jwt.exceptions.PyJWTError, ValidationError):

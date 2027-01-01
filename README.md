@@ -26,6 +26,22 @@ Run migrations on database:
 docker compose exec config_server alembic upgrade head
 ```
 
+## Upgrading Postgres from 14 to 18
+
+The `postgres` container of version 18 does not start on the data of version 14. To keep the data, dump it with the old
+version, replace the volume and load the dump:
+```
+git checkout <previous version>
+docker compose up -d postgres
+docker compose exec -T postgres pg_dumpall -U postgres > dump.sql
+docker compose down
+docker volume rm <project>_data-postgres
+git checkout <new version>
+docker compose up -d --wait postgres
+docker compose exec -T postgres psql -U postgres < dump.sql
+docker compose up -d
+```
+
 ## Managing user
 
 Create an user:

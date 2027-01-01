@@ -1,4 +1,3 @@
-import asyncio
 from traceback import format_exc
 
 from celery import Celery
@@ -6,6 +5,7 @@ from celery.signals import worker_init
 
 from config import config
 from db.models import Offer
+from service import aio
 from service.external.bitpapa.client import BitPapaClient
 from service.external.bitpapa.schema import OfferType
 from tasks.update_course import TaskUpdateCourse
@@ -66,4 +66,4 @@ async def _initialize_offer(offer_id: int):
 
 @app.task
 def initialize_offer(offer_id: int):
-    asyncio.get_event_loop().run_until_complete(_initialize_offer(offer_id))
+    aio.run(_initialize_offer(offer_id))

@@ -1,5 +1,5 @@
 import React from "react";
-import {createBrowserRouter} from "react-router-dom";
+import {createBrowserRouter} from "react-router";
 import HomePage from "../../pages/HomePage";
 import LoginPage from "../../pages/LoginPage";
 import OfferPage from "../../pages/OfferPage";

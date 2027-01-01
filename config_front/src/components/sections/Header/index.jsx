@@ -1,10 +1,10 @@
 import React from "react";
 import "./index.scss";
-import {useRecoilState} from "recoil";
-import {userAtom} from "../../../recoil/atoms";
+import {useAtomValue} from "jotai";
+import {userAtom} from "../../../atoms";
 
 export default () => {
-    const [currentUser, setCurrentUser] = useRecoilState(userAtom);
+    const currentUser = useAtomValue(userAtom);
 
     const logout = () => {
         localStorage.removeItem("access_token");

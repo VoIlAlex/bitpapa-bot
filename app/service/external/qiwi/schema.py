@@ -1,25 +1,30 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
-class BillAmount(BaseModel):
+class Schema(BaseModel):
+    # The API may send an amount as a number
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
+
+class BillAmount(Schema):
     currency: str
     value: str
 
 
-class BillStatus(BaseModel):
+class BillStatus(Schema):
     value: str
     changedDateTime: datetime
 
 
-class BillCustomer(BaseModel):
+class BillCustomer(Schema):
     email: str
     phone: str
     account: str
 
 
-class Bill(BaseModel):
+class Bill(Schema):
     siteId: str
     billId: str
     amount: BillAmount

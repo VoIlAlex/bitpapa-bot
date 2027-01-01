@@ -1,8 +1,8 @@
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from config import config
-from db.models import Trade, TradeMessage, Offer, TradeQiwiBill
+from db.models import Offer, Trade, TradeQiwiBill
 from service.external.bitpapa.client import BitPapaClient
 from service.external.qiwi.client import QiwiClient
 
@@ -28,7 +28,7 @@ class TradeBotGenerator:
             trade: Trade
     ) -> TradeQiwiBill:
         comment = f'Buy {trade.amount} {offer.crypto_currency_code} on Bitpapa.com.'
-        expiration_date_time = datetime.now(tz=timezone.utc) + timedelta(seconds=config.QIWI_BILL_EXPIRATION_DELTA)
+        expiration_date_time = datetime.now(tz=UTC) + timedelta(seconds=config.QIWI_BILL_EXPIRATION_DELTA)
         bill_id = self.generate_bill_id()
         bill_data = await self.qiwi_client.create_bill(
             site_id=config.QIWI_SITE_ID,

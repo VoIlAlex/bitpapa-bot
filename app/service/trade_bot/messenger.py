@@ -1,6 +1,12 @@
 from service.external.bitpapa.client import BitPapaClient
-from service.templates_handlers import get_phone_success_text, get_wrong_phone_format_text, get_greeting_text, \
-    get_paid_text, get_bill_text, get_payment_failed_text
+from service.templates_handlers import (
+    get_bill_text,
+    get_greeting_text,
+    get_paid_text,
+    get_payment_failed_text,
+    get_phone_success_text,
+    get_wrong_phone_format_text,
+)
 
 
 class TradeBotMessenger:

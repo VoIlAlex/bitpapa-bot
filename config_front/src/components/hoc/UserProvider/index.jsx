@@ -1,24 +1,15 @@
 import React, {useEffect} from "react";
 import "./index.scss";
-import {useRecoilState} from "recoil";
-import {userAtom} from "../../../recoil/atoms";
-import {useLocation} from "react-router-dom";
+import {useAtom} from "jotai";
+import {userAtom} from "../../../atoms";
 import {compileRequest} from "../../../requests/base";
 import {requestMe} from "../../../requests/auth";
-import {
-    CircleLoader,
-    ClipLoader,
-    MoonLoader,
-    PacmanLoader,
-    PropagateLoader,
-    RingLoader,
-    ScaleLoader
-} from "react-spinners";
+import {ScaleLoader} from "react-spinners";
 
 
 export default ({children}) => {
 
-    const [currentUser, setCurrentUser] = useRecoilState(userAtom);
+    const [currentUser, setCurrentUser] = useAtom(userAtom);
 
     useEffect(() => {
         if (window.location.pathname !== "/login") {
@@ -35,7 +26,7 @@ export default ({children}) => {
                 window.location.href = "/login";
             }
         }
-    }, [])
+    }, [setCurrentUser])
 
     if (currentUser || window.location.pathname === "/login") {
         return children;

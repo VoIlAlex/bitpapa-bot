@@ -10,5 +10,5 @@ def validate_phone(value: str) -> str:
         if len(value) != 11:
             raise RuntimeError("Wrong format.")
     except Exception:
-        raise RuntimeError("Wrong format.")
+        raise RuntimeError("Wrong format.") from None
     return value

@@ -1,9 +1,11 @@
-import asyncio
 from traceback import format_exc
 
 from celery import Celery
+from celery.signals import worker_init
+
 from config import config
 from db.models import Offer
+from service import aio
 from service.external.bitpapa.client import BitPapaClient
 from service.external.bitpapa.schema import OfferType
 from tasks.update_course import TaskUpdateCourse
@@ -11,12 +13,17 @@ from tasks.update_course import TaskUpdateCourse
 app = Celery('tasks', broker=f'{config.REDIS_URL}/1')
 
 
+@worker_init.connect
+def check_settings(**_):
+    config.require_bitpapa_token()
+
+
 async def _initialize_offer(offer_id: int):
     offer = await Offer.get_by_id(offer_id)
     client = BitPapaClient(token=config.BITPAPA_TOKEN)
     try:
         offer_data = await client.get_offer_by_number(offer.number)
-    except Exception as e:
+    except Exception:
         await offer.update(
             init_error=format_exc(),
             is_initialized=False
@@ -59,4 +66,4 @@ async def _initialize_offer(offer_id: int):
 
 @app.task
 def initialize_offer(offer_id: int):
-    asyncio.get_event_loop().run_until_complete(_initialize_offer(offer_id))
+    aio.run(_initialize_offer(offer_id))

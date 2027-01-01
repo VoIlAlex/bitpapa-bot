@@ -1,8 +1,8 @@
-#!/usr/local/bin/python
-import asyncio
-
+#!/usr/bin/env python
 import click
 
+from config import config
+from service import aio
 from service.auth.register import RegisterService
 
 
@@ -22,7 +22,7 @@ def create_user(username: str, password: str):
         type=str
     )
     if response and response.lower() == 'y':
-        asyncio.get_event_loop().run_until_complete(
+        aio.run(
             RegisterService.register_user(
                 username=username,
                 password=password
@@ -43,7 +43,7 @@ def change_password(username: str, password: str):
         type=str
     )
     if response and response.lower() == 'y':
-        asyncio.get_event_loop().run_until_complete(
+        aio.run(
             RegisterService.change_password(
                 username=username,
                 password=password
@@ -56,7 +56,7 @@ def change_password(username: str, password: str):
 
 @cli.group("start")
 def start_group():
-    ...
+    config.require_bitpapa_token()
 
 
 @start_group.command("offer_updater")

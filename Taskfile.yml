@@ -1,0 +1,125 @@
+version: "3"
+
+dotenv: [".env"]
+
+vars:
+  DEV_COMPOSE: docker compose -f docker-compose.dev.yml
+  # The databases of docker-compose.dev.yml, as seen from the host
+  DEV_ENV: >-
+    POSTGRES_HOST=localhost POSTGRES_PORT={{.DEV_POSTGRES_PORT | default "25438"}}
+    REDIS_HOST=localhost REDIS_PORT={{.DEV_REDIS_PORT | default "26379"}}
+
+tasks:
+  default:
+    desc: List the tasks
+    silent: true
+    cmd: task --list
+
+  env:
+    desc: Create .env from the example, with random keys for the tokens
+    status:
+      - test -f .env
+    cmds:
+      - |
+        awk -v a="$(openssl rand -hex 32)" -v b="$(openssl rand -hex 32)" \
+          '/^JWT_SECRET_KEY=$/ {$0 = $0 a} /^JWT_REFRESH_SECRET_KEY=$/ {$0 = $0 b} {print}' .env.example > .env
+      - echo "Created .env. The workers also need BITPAPA_TOKEN."
+
+  install:
+    desc: Install the dependencies of the server and the panel
+    cmds:
+      - cd app && uv sync --locked
+      - cd config_front && corepack pnpm install --frozen-lockfile
+
+  dev:
+    desc: Run the API (port 8003) and the panel (port 3000) with reload, and their databases
+    cmds:
+      - task: migrate:dev
+      - task: dev:servers
+
+  dev:servers:
+    internal: true
+    deps: [dev:api, dev:front]
+
+  dev:api:
+    desc: Run only the API with reload
+    dir: app
+    cmd: "{{.DEV_ENV}} uv run uvicorn main:app --port 8003 --reload"
+
+  dev:front:
+    desc: Run only the panel with reload
+    dir: config_front
+    cmd: corepack pnpm run dev
+
+  dev:worker:
+    desc: "Run one worker against the real Bitpapa API: task dev:worker -- offer_updater"
+    dir: app
+    cmd: "{{.DEV_ENV}} uv run python xcli.py start {{.CLI_ARGS}}"
+
+  db:up:
+    desc: Start the development databases
+    cmd: "{{.DEV_COMPOSE}} up -d --wait"
+
+  db:down:
+    desc: Stop the development databases and keep the data
+    cmd: "{{.DEV_COMPOSE}} down"
+
+  migrate:
+    desc: Migrate the database of docker compose
+    cmd: docker compose run --rm migrate
+
+  migrate:dev:
+    desc: Migrate the development database
+    deps: [db:up]
+    dir: app
+    cmd: "{{.DEV_ENV}} uv run alembic upgrade head"
+
+  migrate:new:
+    desc: "Write a migration from the models: task migrate:new -- \"add a column\""
+    deps: [migrate:dev]
+    dir: app
+    cmd: "{{.DEV_ENV}} uv run alembic revision --autogenerate -m {{.CLI_ARGS | default \"change\" | shellQuote}}"
+
+  test:
+    desc: Run the tests of the server in their own database
+    deps: [db:up]
+    dir: app
+    cmd: "{{.DEV_ENV}} uv run pytest {{.CLI_ARGS}}"
+
+  lint:
+    desc: Check the server with ruff and the panel with ESLint
+    cmds:
+      - cd app && uv run ruff check .
+      - cd config_front && corepack pnpm run lint
+
+  fmt:
+    desc: Sort imports and apply the automatic fixes of ruff
+    dir: app
+    cmd: uv run ruff check --fix .
+
+  build:
+    desc: Build the Docker images
+    cmd: docker compose build
+
+  up:
+    desc: Build and start everything in Docker
+    cmd: docker compose up -d --build --wait
+
+  down:
+    desc: Stop everything and keep the data
+    cmd: docker compose down
+
+  logs:
+    desc: "Follow the logs: task logs -- celery"
+    cmd: docker compose logs -f --tail 100 {{.CLI_ARGS}}
+
+  user:create:dev:
+    desc: Create a user in the development database
+    interactive: true
+    dir: app
+    cmd: "{{.DEV_ENV}} uv run python xcli.py create_user {{.CLI_ARGS}}"
+
+  user:create:
+    desc: "Create a user of the panel: task user:create -- <username> <password>"
+    interactive: true
+    cmd: docker compose exec config_server ./xcli.py create_user {{.CLI_ARGS}}

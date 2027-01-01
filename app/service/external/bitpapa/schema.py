@@ -1,9 +1,7 @@
 from datetime import datetime
-from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class OfferType(Enum):
@@ -11,7 +9,12 @@ class OfferType(Enum):
     BUY = "Ad::Buy"
 
 
-class SearchOfferUser(BaseModel):
+class Schema(BaseModel):
+    # The API may send an id or a code as a number
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
+
+class SearchOfferUser(Schema):
     id: str
     user_name: str
     online: bool
@@ -23,7 +26,7 @@ class SearchOfferUser(BaseModel):
     # is_verified: bool
 
 
-class SearchOffer(BaseModel):
+class SearchOffer(Schema):
     id: str
     crypto_currency_code: str
     type: str
@@ -36,67 +39,67 @@ class SearchOffer(BaseModel):
     is_active: bool
     price: float
     user: SearchOfferUser
-    human_id: Optional[str] = None
+    human_id: str | None = None
 
 
-class SearchOffersResult(BaseModel):
+class SearchOffersResult(Schema):
     page: int
     pages: int
     total: int
-    ads: List[SearchOffer]
+    ads: list[SearchOffer]
 
 
-class TradeConversationMessageUser(BaseModel):
+class TradeConversationMessageUser(Schema):
     id: str
     user_name: str
     online: bool
     last_sign_in_at: datetime
 
 
-class TradeConversationMessageAttachment(BaseModel):
+class TradeConversationMessageAttachment(Schema):
     url: str
     content_type: str
 
 
-class TradeConversationMessage(BaseModel):
+class TradeConversationMessage(Schema):
     id: str
     user_id: str
     body: str
     date: datetime
-    attachment: Optional[TradeConversationMessageAttachment]
+    attachment: TradeConversationMessageAttachment | None = None
     is_read: bool
     external_id: str
 
 
-class TradeConversationMessageSent(BaseModel):
+class TradeConversationMessageSent(Schema):
     id: str
     body: str
     date: datetime
-    attachment: Optional[TradeConversationMessageAttachment]
+    attachment: TradeConversationMessageAttachment | None = None
     is_read: bool
     external_id: str
 
 
-class TradeConversation(BaseModel):
-    messages: List[TradeConversationMessage]
+class TradeConversation(Schema):
+    messages: list[TradeConversationMessage]
 
 
-class TradeAd(BaseModel):
+class TradeAd(Schema):
     id: str
     type: str
 
 
-class TradeContractor(BaseModel):
+class TradeContractor(Schema):
     id: str
     user_name: str
 
 
-class TradeTransaction(BaseModel):
-    url: Optional[str]
-    txid: Optional[str]
+class TradeTransaction(Schema):
+    url: str | None = None
+    txid: str | None = None
 
 
-class Trade(BaseModel):
+class Trade(Schema):
     id: str
     ad: TradeAd
     contractor: TradeContractor
@@ -106,15 +109,15 @@ class Trade(BaseModel):
     cost: float
     created_at: datetime
     conversation_id: str
-    completed_at: Optional[datetime]
-    cancelled_at: Optional[datetime]
-    paid_confirmed_at: Optional[datetime]
-    escrow_expired_at: Optional[datetime]
+    completed_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    paid_confirmed_at: datetime | None = None
+    escrow_expired_at: datetime | None = None
     transaction: TradeTransaction
     is_first: bool
 
 
-class ExchangeRate(BaseModel):
+class ExchangeRate(Schema):
     currency_code: str
     crypto_currency_code: str
     price: float

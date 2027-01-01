@@ -1,14 +1,18 @@
 import base64
-import json
 import logging
 import os.path
 from decimal import Decimal
-from typing import Union, Optional, List
 
 import httpx
 
-from service.external.bitpapa.schema import SearchOffersResult, SearchOffer, TradeConversation, \
-    TradeConversationMessage, Trade, ExchangeRate, TradeConversationMessageSent
+from service.external.bitpapa.schema import (
+    ExchangeRate,
+    SearchOffer,
+    SearchOffersResult,
+    Trade,
+    TradeConversation,
+    TradeConversationMessage,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +72,7 @@ class BitPapaClient:
     async def update_offer(
         self,
         offer_id: str,
-        price: Union[Decimal, float]
+        price: Decimal | float
     ):
         url = f"{self.api_url}/pro/{offer_id}"
         body = {
@@ -169,7 +173,7 @@ class BitPapaClient:
         self,
         trade_id: str,
         body: str,
-        file_path: Optional[str] = None
+        file_path: str | None = None
     ):
         url = f'{self.api_url}/trades/{trade_id}/create_message_in_trade_conversation'
 
@@ -223,7 +227,7 @@ class BitPapaClient:
 
         return Trade(**res.json()["trade"])
 
-    async def list_latest_trades(self) -> List[Trade]:
+    async def list_latest_trades(self) -> list[Trade]:
         url = f'{self.api_url}/trades'
 
         async with httpx.AsyncClient() as client:
@@ -248,7 +252,7 @@ class BitPapaClient:
 
         return [Trade(**trade_data) for trade_data in res.json()["trades"]]
 
-    async def get_exchange_rates(self) -> List[ExchangeRate]:
+    async def get_exchange_rates(self) -> list[ExchangeRate]:
         url = f'{self.api_url}/exchange_rates/all'
 
         async with httpx.AsyncClient() as client:

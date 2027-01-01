@@ -1,16 +1,16 @@
 import asyncio
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from logging import getLogger
 from traceback import print_exc
 
 import redis.asyncio as redis
+
 from config import config
-from db.models import Offer, Course
+from db.models import Course, Offer
 from service.external.bitpapa.client import BitPapaClient
 from tasks.base import Task
-
 
 logger = getLogger(__name__)
 
@@ -18,7 +18,7 @@ logger = getLogger(__name__)
 class TaskUpdateOffer(Task):
     @staticmethod
     def _elapsed_time_microseconds(start_time: datetime):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         return int((now - start_time).total_seconds() * 1000000)
 
     @staticmethod
@@ -75,7 +75,7 @@ class TaskUpdateOffer(Task):
     @staticmethod
     async def update_offer_price(offer: Offer):
         if offer.current_price_last_request_time and offer.current_price_last_request_block:
-            time_passed = (datetime.now(timezone.utc) - offer.current_price_last_request_time).total_seconds()
+            time_passed = (datetime.now(UTC) - offer.current_price_last_request_time).total_seconds()
             if time_passed < offer.current_price_last_request_block:
                 return
 
@@ -83,7 +83,7 @@ class TaskUpdateOffer(Task):
             token=config.BITPAPA_TOKEN
         )
         if offer.current_min_price:
-            start_time = datetime.now(timezone.utc)
+            start_time = datetime.now(UTC)
             min_possible_price = await TaskUpdateOffer.get_min_possible_price(offer)
             price_to_set = max(offer.current_min_price - offer.beat_price_by, min_possible_price)
             if offer.current_price is None or offer.current_price != price_to_set:
@@ -95,7 +95,7 @@ class TaskUpdateOffer(Task):
                         message, status_code, err_info = e.args
                         block = TaskUpdateOffer._parse_block(err_info)
                         await offer.update(
-                            current_price_last_request_time=datetime.now(timezone.utc),
+                            current_price_last_request_time=datetime.now(UTC),
                             current_price_last_request_block=block
                         )
                         await TaskUpdateOffer.send_websocket_message(
@@ -103,7 +103,7 @@ class TaskUpdateOffer(Task):
                             price=offer.current_price,
                             total_duration=offer.current_price_total_duration,
                             last_updated=offer.current_price_last_updated,
-                            last_request_time=datetime.now(timezone.utc),
+                            last_request_time=datetime.now(UTC),
                             last_request_block=block
                         )
                     except Exception:
@@ -115,7 +115,7 @@ class TaskUpdateOffer(Task):
                     total_duration = TaskUpdateOffer._elapsed_time_microseconds(offer.current_price_last_updated)
                 else:
                     total_duration = TaskUpdateOffer._elapsed_time_microseconds(start_time)
-                now = datetime.now(timezone.utc)
+                now = datetime.now(UTC)
                 await offer.update(
                     current_price=price_to_set,
                     current_price_total_duration=total_duration,

@@ -1,0 +1,3 @@
+# Only watches files during development, and has a fallback without its native part
+ignoredBuiltDependencies:
+  - "@parcel/watcher"

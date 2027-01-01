@@ -1,31 +1,42 @@
 import os
+from urllib.parse import quote
 
-from pydantic import BaseConfig
+
+def _required(*names: str) -> None:
+    missing = [name for name in names if not os.getenv(name)]
+    if missing:
+        raise SystemExit(f"Missing required settings: {', '.join(missing)}. Set them in .env, see .env.example.")
 
 
-class Config(BaseConfig):
-    POSTGRES_USERNAME: str = os.getenv("POSTGRES_USERNAME", "postgres")
-    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD", "postgres")
-    POSTGRES_DB: str = os.getenv("POSTGRES_DB", "bitpapa_bot")
-    POSTGRES_HOST: str = os.getenv("POSTGRES_HOST", "localhost")
-    POSTGRES_PORT: int = os.getenv("POSTGRES_PORT", 5432)
-    POSTGRES_URL = f"postgresql+asyncpg://{POSTGRES_USERNAME}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
-    POSTGRES_URL_SYNC = f"postgresql://{POSTGRES_USERNAME}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
-    POSTGRES_DB_TEST: str = os.getenv("POSTGRES_DB_TEST", "bitpapa_bot_test")
-    POSTGRES_URL_TEST = f"postgresql+asyncpg://{POSTGRES_USERNAME}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB_TEST}"
-    POSTGRES_URL_SYNC_TEST = f"postgresql://{POSTGRES_USERNAME}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB_TEST}"
+_required("POSTGRES_PASSWORD", "JWT_SECRET_KEY", "JWT_REFRESH_SECRET_KEY")
 
-    REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
-    REDIS_PORT = os.getenv("REDIS_PORT", "6379")
-    REDIS_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+
+def _postgres_url(scheme: str, database: str) -> str:
+    username = quote(os.getenv("POSTGRES_USERNAME") or "postgres", safe="")
+    password = quote(os.environ["POSTGRES_PASSWORD"], safe="")
+    host = os.getenv("POSTGRES_HOST") or "localhost"
+    port = os.getenv("POSTGRES_PORT") or "5432"
+    return f"{scheme}://{username}:{password}@{host}:{port}/{database}"
+
+
+class Config:
+    POSTGRES_DB: str = os.getenv("POSTGRES_DB") or "bitpapa_bot"
+    POSTGRES_DB_TEST: str = os.getenv("POSTGRES_DB_TEST") or "bitpapa_bot_test"
+    POSTGRES_URL: str = _postgres_url("postgresql+asyncpg", POSTGRES_DB)
+    POSTGRES_URL_TEST: str = _postgres_url("postgresql+asyncpg", POSTGRES_DB_TEST)
+
+    REDIS_HOST: str = os.getenv("REDIS_HOST") or "localhost"
+    REDIS_PORT: str = os.getenv("REDIS_PORT") or "6379"
+    REDIS_URL: str = f"redis://{REDIS_HOST}:{REDIS_PORT}"
 
     JWT_ALGORITHM: str = "HS256"
-    JWT_REFRESH_SECRET_KEY: str = os.getenv("JWT_REFRESH_SECRET_KEY", "refresh_secret_key_123_qwe")
+    JWT_SECRET_KEY: str = os.environ["JWT_SECRET_KEY"]
+    JWT_REFRESH_SECRET_KEY: str = os.environ["JWT_REFRESH_SECRET_KEY"]
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
     JWT_REFRESH_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 10
-    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "secret_key_123_qwe")
 
-    BITPAPA_TOKEN = os.getenv("BITPAPA_TOKEN")
+    # Only the workers need it: they call require_bitpapa_token() before they start.
+    BITPAPA_TOKEN: str | None = os.getenv("BITPAPA_TOKEN")
 
     MESSAGE_GREETING_DEFAULT_TEMPLATE = "Hi! I'm the bot."
     MESSAGE_BILL_DEFAULT_TEMPLATE = "Your bill: {bill_url}."
@@ -39,6 +50,10 @@ class Config(BaseConfig):
     QIWI_BILL_EXPIRATION_DELTA = 1 * 60 * 60
     QIWI_SITE_ID = os.getenv("QIWI_SITE_ID")
     QIWI_TOKEN = os.getenv("QIWI_TOKEN")
+
+    @staticmethod
+    def require_bitpapa_token() -> None:
+        _required("BITPAPA_TOKEN")
 
 
 config = Config()

@@ -1,5 +1,12 @@
 venv/
+.venv/
 .idea/
 .to-requirements.txt/
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Settings with values stay out of git; the example is the documentation.
 .env
+.env.*
+!.env.example

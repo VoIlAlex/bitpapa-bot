@@ -1,8 +1,4 @@
-from datetime import datetime, timezone, timedelta
-from uuid import uuid4
-
-from config import config
-from db.models import Trade, TradeMessage, Offer, TradeQiwiBill
+from db.models import Trade, TradeMessage, TradeQiwiBill
 from service.external.bitpapa.client import BitPapaClient
 from service.external.qiwi.client import QiwiClient
 

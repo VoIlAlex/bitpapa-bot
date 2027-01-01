@@ -1,21 +1,19 @@
-import asyncio
 from logging import getLogger
-from typing import List
 
 from config import config
 from db.models import Trade
 from db.models.trades import TradeRemoteStatus
 from service.external.bitpapa.client import BitPapaClient
-from service.external.bitpapa.schema import Trade as TradeData, OfferType
+from service.external.bitpapa.schema import OfferType
+from service.external.bitpapa.schema import Trade as TradeData
 from tasks.base import Task
-
 
 logger = getLogger(__name__)
 
 
 class TaskFetchNewTrades(Task):
     @staticmethod
-    def filter_trades(trades: List[TradeData]):
+    def filter_trades(trades: list[TradeData]):
         new_trades = []
         for trade in trades:
             if trade.ad.type != OfferType.SELL.value:

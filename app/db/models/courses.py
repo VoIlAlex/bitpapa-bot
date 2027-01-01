@@ -1,8 +1,9 @@
-from typing import Optional, List, Union
 from decimal import Decimal
-from sqlalchemy import Column, Integer, String, DateTime, select, DECIMAL, Boolean, Text, true, BigInteger
+
+from sqlalchemy import DECIMAL, Column, DateTime, Integer, String, select
 from sqlalchemy.sql import func
-from db.base import Base, AsyncSession
+
+from db.base import AsyncSession, Base
 
 
 class Course(Base):
@@ -19,7 +20,7 @@ class Course(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @staticmethod
-    async def get(currency_code: str, crypto_currency_code: str) -> Optional["Course"]:
+    async def get(currency_code: str, crypto_currency_code: str) -> Course | None:
         async with AsyncSession() as session:
             query = select(Course).where(
                 Course.currency_code == currency_code,
@@ -55,8 +56,8 @@ class Course(Base):
     async def update_data(
         currency_code: str,
         crypto_currency_code: str,
-        price: Union[Decimal, float, str]
-    ) -> "Course":
+        price: Decimal | float | str
+    ) -> Course:
         async with AsyncSession() as session:
             query = select(Course).where(
                 Course.currency_code == currency_code,

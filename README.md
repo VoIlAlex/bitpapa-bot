@@ -6,33 +6,38 @@
 
 ## Installation 
 
-Create `.env` file. Fill it with values by example:
+Create the `.env` file from the example and fill in the empty values. Every variable is explained in the file:
 ```
-POSTGRES_HOST=postgres
-POSTGRES_PORT=5432
-POSTGRES_USERNAME=postgres
-POSTGRES_PASSWORD=postgres
-POSTGRES_DB=bitpapa_bot
-JWT_SECRET_KEY=secret_key
-JWT_REFRESH_SECRET_KEY=refresh_secret_key
-API_URL=http://localhost:8011/api/v1
+cp .env.example .env
 ```
 
-Change `JWT_SECRET_KEY` and `JWT_REFRESH_SECRET_KEY` to whatever value you like. Change API_URL to your server URL.
+With [Task](https://taskfile.dev) installed, `task env` does it and also makes the two JWT keys. `task --list` shows the
+commands for development.
 
-Build docker containers:
+Build and start everything. The `migrate` service brings the database up to date first:
 ```
-docker compose build
+docker compose up -d --build
 ```
 
-Start docker containers:
+The panel is on http://localhost:8555, the API documentation on http://localhost:8555/api/v1/docs/.
+
+To change the texts that the bot sends, put files in `app/templates/` before the build: `greeting.txt`, `bill.txt`
+(with `{bill_url}`), `paid.txt`, `payment_failed.txt`, `wrong_phone.txt`, `phone_success.txt`.
+
+## Upgrading Postgres from 14 to 18
+
+The `postgres` container of version 18 does not start on the data of version 14. To keep the data, dump it with the old
+version, replace the volume and load the dump:
 ```
+git checkout <previous version>
+docker compose up -d postgres
+docker compose exec -T postgres pg_dumpall -U postgres > dump.sql
+docker compose down
+docker volume rm <project>_data-postgres
+git checkout <new version>
+docker compose up -d --wait postgres
+docker compose exec -T postgres psql -U postgres < dump.sql
 docker compose up -d
-```
-
-Run migrations on database:
-```
-docker compose exec config_server alembic upgrade head
 ```
 
 ## Managing user
@@ -56,7 +61,7 @@ Values:
 
 To reset all the accesses to the front go to `.env` and change values of `JWT_SECRET_KEY` and `JWT_REFRESH_SECRET_KEY`. Then run:
 ```
-docker compose up -d --build
+docker compose up -d
 ```
 
 Every user after that should be logged out.
@@ -66,8 +71,9 @@ Every user after that should be logged out.
 - Config front (React) - *./config_front/*.
 - Min price updater (HTTPX) - *./app/tasks/update_price_info.py*.
 - Offer price updater (HTTPX) - *./app/tasks/update_offer.py*. 
+- Commands for development - *./Taskfile.yml*.
+- Notes for developers and coding agents - *./AGENTS.md*.
 - Dockerfiles - *./provision/*.
 - docker-compose.yml for deployment - *./docker-compose.yml*.
-- docker-compose.yml for local development - *./docker-compose.dev.yml*.
-- Entrypoints to start server services - *./app/entrypoints/*.
+- Databases for local development - *./docker-compose.dev.yml*.
 

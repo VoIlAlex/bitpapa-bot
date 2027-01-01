@@ -1,10 +1,10 @@
 import asyncio
 import json
-import redis.asyncio as redis
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from logging import getLogger
-from typing import Union, Optional
+
+import redis.asyncio as redis
 
 from config import config
 from db.models import Offer
@@ -12,23 +12,22 @@ from service.external.bitpapa.client import BitPapaClient
 from service.external.bitpapa.schema import SearchOffer
 from tasks.base import Task
 
-
 logger = getLogger(__name__)
 
 
 class TaskUpdatePriceInfo(Task):
     @staticmethod
     def _elapsed_time_microseconds(start_time: datetime):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         return int((now - start_time).total_seconds() * 1000000)
 
     @staticmethod
     def check_offer_params(
         offer_data: SearchOffer,
-        price_limit_max: Union[Decimal, float],
-        price_limit_min: Union[Decimal, float],
-        amount_limit_min: Union[Decimal, float],
-        amount_limit_max: Union[Decimal, float],
+        price_limit_max: Decimal | float,
+        price_limit_min: Decimal | float,
+        amount_limit_min: Decimal | float,
+        amount_limit_max: Decimal | float,
         minutes_offline_max: int
     ):
         if offer_data.price < price_limit_min:
@@ -45,7 +44,7 @@ class TaskUpdatePriceInfo(Task):
             return False
         if not offer_data.user.online:
             minutes_offline = (
-                datetime.now(timezone.utc) - offer_data.user.last_sign_in_at
+                datetime.now(UTC) - offer_data.user.last_sign_in_at
             ).seconds / 60.0
             if minutes_offline > minutes_offline_max:
                 logger.info(f"Max minutes offline: {minutes_offline_max} Minutes offline: {minutes_offline}")
@@ -85,12 +84,12 @@ class TaskUpdatePriceInfo(Task):
         pages = -1
         page = 0
 
-        start_time = datetime.now(timezone.utc)
-        response_time: Optional[str, None] = None
-        min_price_to_set: Optional[str, None] = None
+        start_time = datetime.now(UTC)
+        response_time: int | None = None
+        min_price_to_set: float | None = None
 
         while pages == -1 or page <= pages:
-            iteration_start_time = datetime.now(timezone.utc)
+            iteration_start_time = datetime.now(UTC)
             results = await client.search(
                 crypto_currency_code=offer.crypto_currency_code,
                 type_="Ad::Sell",
@@ -120,7 +119,7 @@ class TaskUpdatePriceInfo(Task):
                 break
 
         update_fields = {
-            "current_min_price_last_updated": datetime.now(timezone.utc),
+            "current_min_price_last_updated": datetime.now(UTC),
             "current_min_price_last_response_duration": response_time,
             "current_min_price_total_duration": TaskUpdatePriceInfo._elapsed_time_microseconds(start_time),
             "current_min_price_requests_number": page

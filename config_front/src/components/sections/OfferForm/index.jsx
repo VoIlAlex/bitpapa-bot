@@ -1,17 +1,15 @@
 import React, {useEffect, useState} from "react";
 import "./index.scss";
 import {requestCreateOffer, requestOfferById, requestUpdateOffer} from "../../../requests/offers";
-import {useParams} from "react-router-dom";
 import {compileRequest} from "../../../requests/base";
-import Header from "../../sections/Header";
 import classNames from "classnames";
 import {OFFERS_URL} from "../../../config";
-import {useRecoilState} from "recoil";
+import {useSetRecoilState} from "recoil";
 import {errorAtom} from "../../../recoil/atoms";
 
 export default ({offerId, className}) => {
     const [offer, setOffer] = useState(null);
-    const [error, setError] = useRecoilState(errorAtom);
+    const setError = useSetRecoilState(errorAtom);
     const [websocket, setWebsocket] = useState(null);
 
     const [currentPriceExtra, setCurrentPriceExtra] = useState(false);
@@ -40,7 +38,7 @@ export default ({offerId, className}) => {
 
     useEffect(() => {
         if (offerId !== "new" && !websocket) {
-            let url = new URL(`${OFFERS_URL}${offerId}/websocket/`);
+            let url = new URL(`${OFFERS_URL}${offerId}/websocket/`, window.location.href);
             // TODO: Add secure connection (token)
             url.protocol = url.protocol === "https:" ? "wss" : "ws";
             const ws = new WebSocket(url)
@@ -117,7 +115,7 @@ export default ({offerId, className}) => {
                 is_active: true
             })
         }
-    }, [offerId])
+    }, [offerId, setError])
 
     const onFormSave = (e) => {
         e.preventDefault()

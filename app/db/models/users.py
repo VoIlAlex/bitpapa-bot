@@ -1,8 +1,9 @@
 from typing import Optional
 
-from sqlalchemy import Column, Integer, String, DateTime, select
+from sqlalchemy import Column, DateTime, Integer, String, select
 from sqlalchemy.sql import func
-from db.base import Base, AsyncSession
+
+from db.base import AsyncSession, Base
 
 
 class User(Base):

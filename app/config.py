@@ -24,7 +24,6 @@ class Config:
     POSTGRES_DB_TEST: str = os.getenv("POSTGRES_DB_TEST") or "bitpapa_bot_test"
     POSTGRES_URL: str = _postgres_url("postgresql+asyncpg", POSTGRES_DB)
     POSTGRES_URL_TEST: str = _postgres_url("postgresql+asyncpg", POSTGRES_DB_TEST)
-    POSTGRES_URL_SYNC_TEST: str = _postgres_url("postgresql", POSTGRES_DB_TEST)
 
     REDIS_HOST: str = os.getenv("REDIS_HOST") or "localhost"
     REDIS_PORT: str = os.getenv("REDIS_PORT") or "6379"

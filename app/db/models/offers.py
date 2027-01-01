@@ -1,8 +1,9 @@
-from typing import Optional, List
+from typing import Optional
 
-from sqlalchemy import Column, Integer, String, DateTime, select, DECIMAL, Boolean, Text, true, BigInteger
+from sqlalchemy import DECIMAL, BigInteger, Boolean, Column, DateTime, Integer, String, Text, select, true
 from sqlalchemy.sql import func
-from db.base import Base, AsyncSession
+
+from db.base import AsyncSession, Base
 
 
 class Offer(Base):
@@ -66,14 +67,14 @@ class Offer(Base):
             return result.scalar()
 
     @staticmethod
-    async def get_all() -> List["Offer"]:
+    async def get_all() -> list["Offer"]:
         async with AsyncSession() as session:
             query = select(Offer)
             result = await session.execute(query)
             return [x[0] for x in result.fetchall()]
 
     @staticmethod
-    async def get_all_active() -> List["Offer"]:
+    async def get_all_active() -> list["Offer"]:
         async with AsyncSession() as session:
             query = select(Offer).where(
                 Offer.is_initialized == true(),

@@ -1,5 +1,3 @@
-from typing import List
-
 from fastapi import Depends, HTTPException, status
 
 from api.v1.offers.inputs import OfferInput
@@ -11,7 +9,7 @@ from service.auth.login import JWTService
 
 async def get_all_offers_view(
     _=Depends(JWTService.get_current_user)
-) -> List[OfferOutput]:
+) -> list[OfferOutput]:
     offers = await Offer.get_all()
     return offers
 

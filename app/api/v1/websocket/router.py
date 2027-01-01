@@ -1,4 +1,5 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter
+
 from api.v1.websocket import views
 
 router = APIRouter()

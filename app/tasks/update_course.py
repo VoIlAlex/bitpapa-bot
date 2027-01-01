@@ -1,6 +1,5 @@
 import asyncio
 from logging import getLogger
-from typing import List
 
 from config import config
 from db.models import Offer
@@ -9,13 +8,12 @@ from service.external.bitpapa.client import BitPapaClient
 from service.external.bitpapa.schema import ExchangeRate
 from tasks.base import Task
 
-
 logger = getLogger(__name__)
 
 
 class TaskUpdateCourse(Task):
     @staticmethod
-    async def update_course_data(courses_list: List[ExchangeRate], crypto_currency_code: str, currency_code: str):
+    async def update_course_data(courses_list: list[ExchangeRate], crypto_currency_code: str, currency_code: str):
         if crypto_currency_code and currency_code:
             for exchange_rate in courses_list:
                 if (

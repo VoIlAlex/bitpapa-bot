@@ -4,7 +4,6 @@ import traceback
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta
 from time import sleep
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -21,10 +20,13 @@ class Task(ABC):
 
     @classmethod
     def start_loop(cls):
-        last_processed_time: Optional[datetime] = None
+        last_processed_time: datetime | None = None
         while True:
             try:
-                if last_processed_time is not None and datetime.now() - last_processed_time < timedelta(milliseconds=400):
+                if (
+                    last_processed_time is not None
+                    and datetime.now() - last_processed_time < timedelta(milliseconds=400)
+                ):
                     sleep(0.5)
                     continue
                 logger.info("Processing iteration started.")

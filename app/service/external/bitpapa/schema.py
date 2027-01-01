@@ -1,7 +1,5 @@
 from datetime import datetime
-from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
 
 from pydantic import BaseModel
 
@@ -36,14 +34,14 @@ class SearchOffer(BaseModel):
     is_active: bool
     price: float
     user: SearchOfferUser
-    human_id: Optional[str] = None
+    human_id: str | None = None
 
 
 class SearchOffersResult(BaseModel):
     page: int
     pages: int
     total: int
-    ads: List[SearchOffer]
+    ads: list[SearchOffer]
 
 
 class TradeConversationMessageUser(BaseModel):
@@ -63,7 +61,7 @@ class TradeConversationMessage(BaseModel):
     user_id: str
     body: str
     date: datetime
-    attachment: Optional[TradeConversationMessageAttachment]
+    attachment: TradeConversationMessageAttachment | None
     is_read: bool
     external_id: str
 
@@ -72,13 +70,13 @@ class TradeConversationMessageSent(BaseModel):
     id: str
     body: str
     date: datetime
-    attachment: Optional[TradeConversationMessageAttachment]
+    attachment: TradeConversationMessageAttachment | None
     is_read: bool
     external_id: str
 
 
 class TradeConversation(BaseModel):
-    messages: List[TradeConversationMessage]
+    messages: list[TradeConversationMessage]
 
 
 class TradeAd(BaseModel):
@@ -92,8 +90,8 @@ class TradeContractor(BaseModel):
 
 
 class TradeTransaction(BaseModel):
-    url: Optional[str]
-    txid: Optional[str]
+    url: str | None
+    txid: str | None
 
 
 class Trade(BaseModel):
@@ -106,10 +104,10 @@ class Trade(BaseModel):
     cost: float
     created_at: datetime
     conversation_id: str
-    completed_at: Optional[datetime]
-    cancelled_at: Optional[datetime]
-    paid_confirmed_at: Optional[datetime]
-    escrow_expired_at: Optional[datetime]
+    completed_at: datetime | None
+    cancelled_at: datetime | None
+    paid_confirmed_at: datetime | None
+    escrow_expired_at: datetime | None
     transaction: TradeTransaction
     is_first: bool
 

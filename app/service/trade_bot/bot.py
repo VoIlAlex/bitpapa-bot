@@ -1,6 +1,7 @@
 from logging import getLogger
+
 from db.models import Offer
-from db.models.trades import Trade, TradeMessage, TradeStatus, TradeRemoteStatus
+from db.models.trades import Trade, TradeMessage, TradeRemoteStatus, TradeStatus
 from service.external.bitpapa.client import BitPapaClient
 from service.external.qiwi.client import QiwiClient
 from service.trade_bot.generator import TradeBotGenerator

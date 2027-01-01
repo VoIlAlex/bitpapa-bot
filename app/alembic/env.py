@@ -1,11 +1,14 @@
 import asyncio
 from logging.config import fileConfig
 
+from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from alembic import context
+import db.models  # noqa: F401  registers the tables
+from config import config as app_config
+from db.base import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -16,7 +19,6 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-from config import config as app_config
 # '%' starts an interpolation in the ini format
 config.set_main_option('sqlalchemy.url', app_config.POSTGRES_URL.replace('%', '%%'))
 
@@ -24,8 +26,6 @@ config.set_main_option('sqlalchemy.url', app_config.POSTGRES_URL.replace('%', '%
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-from db.models import *
-from db.base import Base
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,

@@ -9,7 +9,7 @@ async def test_api_auth_token_refresh_200(client: AsyncClient, user: User):
     refresh_token = JWTService.create_refresh_token(user)
 
     response = await client.post(
-        url="/api/users/v1/auth/token/refresh/",
+        url="/api/v1/auth/token/refresh/",
         json={
             "access_token": access_token,
             "refresh_token": refresh_token

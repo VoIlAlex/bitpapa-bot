@@ -1,10 +1,11 @@
 import enum
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional
 
-from sqlalchemy import Column, Integer, String, DateTime, select, DECIMAL, Boolean, Text, true, BigInteger, ForeignKey
+from sqlalchemy import DECIMAL, Boolean, Column, DateTime, ForeignKey, Integer, String, Text, select
 from sqlalchemy.sql import func
-from db.base import Base, AsyncSession
+
+from db.base import AsyncSession, Base
 
 
 class TradeRemoteStatus(enum.Enum):
@@ -140,7 +141,7 @@ class Trade(Base):
         return result.scalar()
 
     @staticmethod
-    async def bulk_create_if_not_exist(objs: List["Trade"]):
+    async def bulk_create_if_not_exist(objs: list["Trade"]):
         async with AsyncSession() as session:
             for obj in objs:
                 trade_exists = await Trade.exists_by_external_id(obj.external_id, session)
@@ -182,7 +183,7 @@ class TradeMessage(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @staticmethod
-    async def create_or_update_bulk(data: List[dict]):
+    async def create_or_update_bulk(data: list[dict]):
         objs = []
 
         async with AsyncSession() as session:

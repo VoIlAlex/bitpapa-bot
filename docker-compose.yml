@@ -21,7 +21,7 @@ services:
       context: ./config_front
       dockerfile: ../provision/Dockerfile.front
       args:
-        REACT_APP_API_URL: ${API_URL}
+        VITE_API_URL: ${API_URL:-/api/v1}
     env_file:
       - ./.env
     command: [

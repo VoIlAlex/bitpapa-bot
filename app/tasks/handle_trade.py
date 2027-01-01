@@ -8,7 +8,6 @@ from service.external.qiwi.client import QiwiClient
 from service.trade_bot.bot import TradeBot
 from tasks.base import Task
 
-
 logger = getLogger(__name__)
 
 

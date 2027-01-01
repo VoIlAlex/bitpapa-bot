@@ -1,4 +1,5 @@
 from fastapi import APIRouter, status
+
 from api.v1.offers import views
 
 router = APIRouter(prefix='/offers')

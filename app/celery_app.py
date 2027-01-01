@@ -3,6 +3,7 @@ from traceback import format_exc
 
 from celery import Celery
 from celery.signals import worker_init
+
 from config import config
 from db.models import Offer
 from service.external.bitpapa.client import BitPapaClient
@@ -22,7 +23,7 @@ async def _initialize_offer(offer_id: int):
     client = BitPapaClient(token=config.BITPAPA_TOKEN)
     try:
         offer_data = await client.get_offer_by_number(offer.number)
-    except Exception as e:
+    except Exception:
         await offer.update(
             init_error=format_exc(),
             is_initialized=False

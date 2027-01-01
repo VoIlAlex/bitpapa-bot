@@ -1,8 +1,10 @@
-from typing import Optional, List, Union
 from decimal import Decimal
-from sqlalchemy import Column, Integer, String, DateTime, select, DECIMAL, Boolean, Text, true, BigInteger
+from typing import Optional
+
+from sqlalchemy import DECIMAL, Column, DateTime, Integer, String, select
 from sqlalchemy.sql import func
-from db.base import Base, AsyncSession
+
+from db.base import AsyncSession, Base
 
 
 class Course(Base):
@@ -55,7 +57,7 @@ class Course(Base):
     async def update_data(
         currency_code: str,
         crypto_currency_code: str,
-        price: Union[Decimal, float, str]
+        price: Decimal | float | str
     ) -> "Course":
         async with AsyncSession() as session:
             query = select(Course).where(

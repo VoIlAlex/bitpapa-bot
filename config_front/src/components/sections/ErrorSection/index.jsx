@@ -1,11 +1,11 @@
 import React, {useEffect} from "react";
 import "./index.scss";
-import {useRecoilState} from "recoil";
+import {useRecoilValue} from "recoil";
 import {errorAtom} from "../../../recoil/atoms";
 
 
 export default () => {
-    const [error, setError] = useRecoilState(errorAtom);
+    const error = useRecoilValue(errorAtom);
     useEffect(() => {
         console.log(error)
     }, [error])

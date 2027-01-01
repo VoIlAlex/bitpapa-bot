@@ -1,7 +1,6 @@
 from datetime import datetime
-from logging import getLogger
-from typing import Union, Dict, Optional
 from decimal import Decimal
+from logging import getLogger
 
 import httpx
 
@@ -19,14 +18,14 @@ class QiwiClient:
         self,
         site_id: str,
         bill_id: str,
-        amount_value: Union[Decimal, float, str],
+        amount_value: Decimal | float | str,
         amount_currency: str,
         comment: str,
         expiration_date_time: datetime,
         customer_phone: str,
-        customer_email: Optional[str],
-        customer_account: Optional[str],
-        custom_fields: Dict[str, str]
+        customer_email: str | None,
+        customer_account: str | None,
+        custom_fields: dict[str, str]
     ) -> Bill:
         url = f'{self.qiwi_api_url}/partner/bill/v1/bills/{bill_id}'
         body = {

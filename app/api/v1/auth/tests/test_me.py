@@ -8,7 +8,7 @@ async def test_api_auth_me_200(client: AsyncClient, user: User):
     access_token = JWTService.create_access_token(user)
 
     response = await client.get(
-        url="/api/users/v1/auth/me/",
+        url="/api/v1/auth/me/",
         headers={
             "Authorization": f"Bearer {access_token}"
         }

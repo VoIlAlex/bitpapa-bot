@@ -1,10 +1,9 @@
-from fastapi import HTTPException, status, Depends
+from fastapi import Depends, HTTPException, status
 
 from api.v1.auth.inputs import LoginInput, RefreshTokenInput
 from api.v1.auth.outputs import MeOutput
 from db.models import User
-from service.auth.login import LoginService
-from service.auth.login import JWTService
+from service.auth.login import JWTService, LoginService
 
 
 async def token_view(body: LoginInput):

@@ -4,12 +4,10 @@ from logging import getLogger
 from time import sleep
 
 import redis.asyncio as redis
-import async_timeout
 import websockets.exceptions
-from fastapi import WebSocket, Depends
+from fastapi import WebSocket
 
 from config import config
-
 
 logger = getLogger(__name__)
 
@@ -35,7 +33,7 @@ async def websocket_endpoint(
 
     while True:
         try:
-            async with async_timeout.timeout(1):
+            async with asyncio.timeout(1):
                 message = await channel.get_message(ignore_subscribe_messages=True)
                 if not message:
                     sleep(0.1)
@@ -51,7 +49,7 @@ async def websocket_endpoint(
                     continue
 
                 await websocket.send_json(message_data)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             ...
         except websockets.exceptions.ConnectionClosedError:
             await websocket.close()

@@ -11,6 +11,9 @@ Create the `.env` file from the example and fill in the empty values. Every vari
 cp .env.example .env
 ```
 
+With [Task](https://taskfile.dev) installed, `task env` does it and also makes the two JWT keys. `task --list` shows the
+commands for development.
+
 Build and start everything. The `migrate` service brings the database up to date first:
 ```
 docker compose up -d --build
@@ -68,6 +71,8 @@ Every user after that should be logged out.
 - Config front (React) - *./config_front/*.
 - Min price updater (HTTPX) - *./app/tasks/update_price_info.py*.
 - Offer price updater (HTTPX) - *./app/tasks/update_offer.py*. 
+- Commands for development - *./Taskfile.yml*.
+- Notes for developers and coding agents - *./AGENTS.md*.
 - Dockerfiles - *./provision/*.
 - docker-compose.yml for deployment - *./docker-compose.yml*.
 - Databases for local development - *./docker-compose.dev.yml*.
